@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { MoviesService } from './movies.service';
 import { Movie } from './entities/movie.entity';
+import { CreateMovieDto } from './Dto/create-movie.dto';
 
 @Controller('movies')
 export class MoviesController {
@@ -25,26 +26,23 @@ export class MoviesController {
   } // id 보다 밑에 있으면 nestJs는 search를 id로 판단한다
 
   @Get('/:id')
-  getOne(@Param('id') movieId: string): Movie | undefined {
+  getOne(@Param('id') movieId: number): Movie | undefined {
+    console.log(typeof movieId);
     return this.moviesService.getOne(movieId);
   }
 
   @Post()
-  create(@Body() movieData: any) {
+  create(@Body() movieData: CreateMovieDto) {
     return this.moviesService.create(movieData);
   }
 
   @Delete('/:id')
-  remove(@Param('id') movieId: string) {
+  remove(@Param('id') movieId: number) {
     return this.moviesService.deleteOne(movieId);
   }
 
   @Patch('/:id')
-  patch(@Param('id') movieId: string, @Body() updateData) {
-    return {
-      updatedMovie: movieId,
-      ...updateData, // 업데이트 할 movie의 id랑 우리가 보낼 데이터의 오브젝트를 리턴
-    };
-  } // 주석 추천
-  //
+  patch(@Param('id') movieId: number, @Body() updateData) {
+    return this.moviesService.update(movieId, updateData);
+  }
 }
